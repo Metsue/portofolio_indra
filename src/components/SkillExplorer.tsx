@@ -10,26 +10,13 @@ export function SkillExplorer() {
       <div className="skill-top">
         <div>
           <span className="eyebrow">THE TOOLKIT / ALWAYS EVOLVING</span>
-          <h3>Bahasa & tools di balik karya.</h3>
+          <h3>Tools behind the ideas.</h3>
         </div>
         <p>
           Pilih teknologi untuk melihat penggunaannya.
           <br />
           Python & Kotlin: eksplorasi dan pengembangan kemampuan.
         </p>
-      </div>
-      <div
-        className="language-summary"
-        aria-label="Tingkat kemampuan bahasa pemrograman"
-      >
-        <span>BAHASA PEMROGRAMAN</span>
-        <strong>
-          PHP & JavaScript <em>· Mahir</em>
-        </strong>
-        <strong>
-          TypeScript <em>· Terampil</em>
-        </strong>
-        <small>Python & Kotlin · Eksplorasi</small>
       </div>
       <div className="skill-filters" aria-label="Filter teknologi">
         {["All", "Language", "Frontend", "Backend", "Tools"].map((f) => (
@@ -53,7 +40,6 @@ export function SkillExplorer() {
               <button
                 key={t.slug}
                 className="skill-tile"
-                aria-label={t.title}
                 aria-pressed={selected === t.slug}
                 onClick={() => setSelected(t.slug)}
               >
@@ -66,12 +52,7 @@ export function SkillExplorer() {
                 >
                   <path d={t.path} />
                 </svg>
-                <span className="skill-tile-copy">
-                  <span>{t.title}</span>
-                  {techDetails[t.slug]?.level && (
-                    <small>{techDetails[t.slug].level}</small>
-                  )}
-                </span>
+                <span>{t.title}</span>
                 <ArrowUpRight size={14} />
               </button>
             ))}
@@ -79,10 +60,7 @@ export function SkillExplorer() {
         <aside className="skill-inspector">
           <span className="eyebrow">IN FOCUS</span>
           <h4>{techStack.find((t) => t.slug === selected)?.title}</h4>
-          <div className="skill-tags">
-            <span className="skill-category">{info?.category}</span>
-            {info?.level && <span className="skill-level">{info.level}</span>}
-          </div>
+          <span className="skill-category">{info?.category}</span>
           <p>{info?.note}</p>
           <div className="inspector-grid" aria-hidden="true" />
           <span className="skill-foot">LEARN · BUILD · ITERATE</span>

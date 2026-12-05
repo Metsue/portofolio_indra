@@ -32,11 +32,7 @@ export const techStack = [
   siGit,
   siGithub,
 ];
-export type SkillLevel = "Mahir" | "Terampil" | "Eksplorasi";
-export const techDetails: Record<
-  string,
-  { category: string; note: string; level?: SkillLevel }
-> = {
+export const techDetails: Record<string, { category: string; note: string }> = {
   react: {
     category: "Frontend",
     note: "Komponen interaktif pada portofolio ini.",
@@ -44,7 +40,6 @@ export const techDetails: Record<
   typescript: {
     category: "Language",
     note: "Type safety untuk antarmuka portofolio.",
-    level: "Terampil",
   },
   laravel: {
     category: "Backend",
@@ -53,22 +48,18 @@ export const techDetails: Record<
   php: {
     category: "Language",
     note: "Logika server dan aplikasi web berbasis Laravel.",
-    level: "Mahir",
   },
   javascript: {
     category: "Language",
     note: "Interaksi web dan pengalaman game edukasi.",
-    level: "Mahir",
   },
   python: {
     category: "Language",
     note: "Bahasa yang saya eksplorasi; juga menjadi materi belajar dalam PyroRescue.",
-    level: "Eksplorasi",
   },
   kotlin: {
     category: "Language",
     note: "Eksplorasi pengembangan aplikasi Android.",
-    level: "Eksplorasi",
   },
   tailwindcss: {
     category: "Frontend",

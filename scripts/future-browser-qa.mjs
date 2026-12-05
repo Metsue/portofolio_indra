@@ -23,8 +23,16 @@ await p.getByRole("button", { name: "Tutup dan hentikan pemutar" }).click();
 await expect(p.locator(".sound-video iframe")).toHaveCount(0);
 await p.getByRole("tab", { name: "Tech Stack" }).click();
 await expect(p.locator(".skill-tile")).toHaveCount(15);
+await expect(p.locator(".language-summary")).toContainText(
+  "PHP & JavaScript · Mahir",
+);
+await p.getByRole("button", { name: "PHP", exact: true }).click();
+await expect(p.locator(".skill-inspector .skill-level")).toHaveText("Mahir");
 await p.getByRole("button", { name: "Kotlin", exact: true }).click();
 await expect(p.locator(".skill-inspector")).toContainText("Android");
+await expect(p.locator(".skill-inspector .skill-level")).toHaveText(
+  "Eksplorasi",
+);
 await p.getByRole("button", { name: "Language", exact: true }).click();
 await expect(p.locator(".skill-tile")).toHaveCount(5);
 await p.getByRole("button", { name: "All", exact: true }).click();
@@ -33,6 +41,12 @@ await p
   .screenshot({ path: ".qa/future-skills.png" });
 await p.locator("#playground").scrollIntoViewIfNeeded();
 await p.waitForTimeout(400);
+expect(
+  (await p.locator(".gesture-stage").boundingBox()).height,
+).toBeLessThanOrEqual(250);
+expect(
+  (await p.locator(".gesture-shell").boundingBox()).width,
+).toBeLessThanOrEqual(980);
 await p.getByRole("button", { name: "Heart", exact: true }).click();
 await expect(
   p.getByRole("button", { name: "Heart", exact: true }),
@@ -55,11 +69,14 @@ for (const width of [390, 768, 1440]) {
   ).toBeLessThanOrEqual(width + 1);
 }
 await p.setViewportSize({ width: 390, height: 844 });
+expect(
+  (await p.locator(".gesture-stage").boundingBox()).height,
+).toBeLessThanOrEqual(210);
 await p
   .locator("#playground")
   .screenshot({ path: ".qa/future-mobile-lab.png" });
 expect(errors).toEqual([]);
 console.log(
-  "PASS compact music, queue, shuffle/stop, 15 skills, filters, lab effects, permission denial, responsive overflow, no JS errors",
+  "PASS compact music, 15 skills with proficiency, compact gesture lab, responsive interaction, no JS errors",
 );
 await browser.close();

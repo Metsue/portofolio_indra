@@ -13,6 +13,7 @@ import {
   CosmicBackground,
   Preloader,
 } from "./components/Effects";
+import { GestureLab } from "./components/GestureLab";
 import { Hero } from "./components/Hero";
 import { About } from "./components/About";
 import { Portfolio } from "./components/Portfolio";
@@ -45,6 +46,7 @@ function Home() {
       <SkillsRibbon />
       <About />
       <Portfolio />
+      <GestureLab />
       <Contact />
     </main>
   );

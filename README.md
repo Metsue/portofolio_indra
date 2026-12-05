@@ -111,3 +111,11 @@ node scripts/touch-and-details-qa.mjs
 Suite PHP memeriksa persistensi/ownership, validasi, status email tanpa SMTP, serta route yang valid/tidak valid. Suite browser menggunakan Chrome lokal dan Apache; override CHROME_PATH untuk suite utama bila diperlukan. Meliputi tarik kartu/tali, putar/reset, sertifikat/filter/zoom/lampiran, proyek/detail/reload, playlist, guestbook antar-browser, proteksi request, reduced motion, keyboard, serta overflow 360/390/768/1024/1440 px. Suite sentuhan memakai native Chrome touch events dan memeriksa ketiga detail proyek serta galeri mobile.
 
 Hasil QA terbaru disimpan di `.qa/`; screenshot pemeriksaan sebelumnya diarsipkan di folder cadangan tersebut. Komentar uji dihapus setelah pengujian. Pemutaran video tetap bergantung pada ketersediaan dan kebijakan YouTube.
+
+## Pembaruan visual dan Gesture Lab
+
+Tampilan kini memakai hero editorial, kartu proyek lebih rapi, pemutar musik ringkas dengan antrean opsional, dan 15 teknologi dalam Skill Explorer yang dapat difilter. Python/Kotlin ditandai sebagai eksplorasi; penjelasan teknologi tidak mengklaim tingkat keahlian atau proyek yang belum ada.
+
+Gesture Lab terinspirasi video referensi 6 Desember 2026: efek Orbit, Heart, dan Laser mengikuti pointer/sentuhan atau telunjuk dari kamera; jepit ibu jari dan telunjuk untuk memusatkan energi. MediaPipe Tasks Vision 0.10.32 dimuat dinamis, WASM dari jsDelivr dan model resmi Google dimuat setelah pengunjung menekan tombol kamera. Video diproses lokal tanpa upload/rekaman. Kamera berhenti saat tombol stop ditekan, tab disembunyikan, atau komponen dilepas. Koneksi internet diperlukan untuk unduhan awal model; jika izin ditolak, mode pointer tetap tersedia. Inferensi dibatasi sekitar 30 fps dan animasi mengikuti reduced motion.
+
+Validasi tambahan: `node scripts/future-browser-qa.mjs` (preview Pages pada port 4174; dapat menggunakan PAGES_TEST_URL) dan `node scripts/gesture-camera-qa.mjs` (kamera sintetis Chrome untuk inisialisasi model/inferensi/stop). Akurasi gestur tangan nyata bergantung pada kamera, pencahayaan, dan perangkat; pengujian otomatis bukan pengganti uji tangan nyata.

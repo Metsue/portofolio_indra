@@ -26,12 +26,12 @@ export function Hero() {
       <div className="hero-copy">
         <div className="hero-kicker">
           <Sparkles size={15} />
-          <span>A LITTLE ABOUT MY UNIVERSE</span>
+          <span>MUHAMMAD INDRA / DIGITAL CRAFTSMAN</span>
         </div>
         <h1>
-          <span>Welcome to</span>
+          <span>Ideas into</span>
           <br />
-          My Portfolio<span className="hero-period">.</span>
+          experiences<span className="hero-period">.</span>
         </h1>
         <div className="role-line">
           <span key={role}>{profile.roles[role]}</span>
@@ -52,6 +52,9 @@ export function Hero() {
             Hubungi Saya
           </Link>
         </div>
+        <Link className="lab-hero-link" to="/#playground">
+          <Sparkles size={16} /> Coba Gesture Lab <span>&#8599;</span>
+        </Link>
         <div className="find-me">
           <span>FIND ME</span>
           <span className="tiny-line" />

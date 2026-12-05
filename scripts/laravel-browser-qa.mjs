@@ -42,7 +42,7 @@ try {
   });
   expect(response.status()).toBe(200);
   await page.waitForTimeout(1800);
-  await expect(page.locator(".hero h1")).toContainText("My Portfolio");
+  await expect(page.locator(".hero h1")).toContainText("experiences");
   await page.evaluate(() => document.fonts.ready);
   expect(
     await page.evaluate(() => document.fonts.check('600 16px "Space Grotesk"')),
@@ -137,7 +137,7 @@ try {
   await expect(page.locator("dialog[open]")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("tab", { name: "Tech Stack", exact: true }).click();
-  expect(await page.locator(".tech-card").count()).toBeGreaterThan(5);
+  expect(await page.locator(".skill-tile").count()).toBeGreaterThan(5);
   check("3 documented milestones and technology tab");
   await page.getByRole("tab", { name: "Projects", exact: true }).click();
   await expect(page.locator(".project-card")).toHaveCount(3);
@@ -148,23 +148,24 @@ try {
   check("Three projects and direct/reloaded detail route");
   await page.goto(base, { waitUntil: "networkidle" });
   await page.waitForTimeout(1300);
-  await page.locator(".music-studio").scrollIntoViewIfNeeded();
+  await page.locator(".sound-dock").scrollIntoViewIfNeeded();
   await settle();
-  await expect(page.locator(".track-list button")).toHaveCount(10);
-  await expect(page.locator(".youtube-screen iframe")).toHaveCount(0);
+  await page.getByRole("button", { name: "Daftar lagu", exact: true }).click();
+  await expect(page.locator(".sound-queue button")).toHaveCount(10);
+  await expect(page.locator(".sound-video iframe")).toHaveCount(0);
   await page.screenshot({ path: ".qa/final-music.png" });
   await page.getByRole("button", { name: "Acak lagu", exact: true }).click();
-  await expect(page.locator(".youtube-screen iframe")).toHaveCount(1);
-  const src = await page.locator(".youtube-screen iframe").getAttribute("src");
+  await expect(page.locator(".sound-video iframe")).toHaveCount(1);
+  const src = await page.locator(".sound-video iframe").getAttribute("src");
   expect(src).not.toContain("EHP-mktD8uE");
   await page.getByRole("button", { name: "Lagu berikutnya" }).click();
   expect(
-    await page.locator(".youtube-screen iframe").getAttribute("src"),
+    await page.locator(".sound-video iframe").getAttribute("src"),
   ).not.toBe(src);
   await page
     .getByRole("button", { name: "Tutup dan hentikan pemutar" })
     .click();
-  await expect(page.locator(".youtube-screen iframe")).toHaveCount(0);
+  await expect(page.locator(".sound-video iframe")).toHaveCount(0);
   check("10 tracks, explicit play, shuffle, next and stop (iframe controls)");
   await page.locator("#contact").scrollIntoViewIfNeeded();
   await expect(page.locator(".email-contact a")).toHaveAttribute(
@@ -174,7 +175,7 @@ try {
   await expect(
     page.getByRole("button", { name: "Lanjutkan ke Email" }),
   ).toBeVisible();
-  await expect(page.locator(".guestbook-empty")).toBeVisible();
+  await expect(page.locator(".comments-list")).toBeVisible();
   const name = "QA " + Date.now();
   await page.locator("#guestName").fill(name);
   await page

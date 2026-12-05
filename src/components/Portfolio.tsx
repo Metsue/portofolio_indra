@@ -6,12 +6,11 @@ import {
   Trophy,
   Code2,
   Layers,
-  ImageIcon,
   Maximize2,
   FolderOpen,
 } from "lucide-react";
 import { projects, type Project } from "../data/projects";
-import { techStack } from "../data/techStack";
+import { SkillExplorer } from "./SkillExplorer";
 import { Reveal } from "./Effects";
 import { SectionHeading } from "./Layout";
 export function ProjectCover({ project }: { project: Project }) {
@@ -147,32 +146,7 @@ export function Portfolio() {
         )}
         {tab === "Certificates" && <CertificateGallery />}
         {tab === "Achievements" && <CertificateGallery milestones />}
-        {tab === "Tech Stack" && (
-          <>
-            <p className="stack-intro">
-              Teknologi yang digunakan pada proyek-proyek saya.
-            </p>
-            <div className="tech-grid">
-              {techStack.map((tech) => (
-                <div className="tech-card" key={tech.slug}>
-                  <svg
-                    role="img"
-                    aria-label={tech.title}
-                    viewBox="0 0 24 24"
-                    style={{ fill: `#${tech.hex}` }}
-                  >
-                    <path d={tech.path} />
-                  </svg>
-                  <span>{tech.title}</span>
-                </div>
-              ))}
-            </div>
-            <p className="stack-note">
-              <ImageIcon size={15} /> Phaser juga digunakan untuk game 2D pada
-              PyroRescue.
-            </p>
-          </>
-        )}
+        {tab === "Tech Stack" && <SkillExplorer />}
       </div>
     </section>
   );

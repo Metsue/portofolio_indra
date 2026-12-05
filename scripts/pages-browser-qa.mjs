@@ -18,7 +18,7 @@ page.on("response", (response) => {
 
 try {
   await page.goto(url, { waitUntil: "networkidle" });
-  await expect(page.locator(".hero h1")).toContainText("My Portfolio");
+  await expect(page.locator(".hero h1")).toContainText("experiences");
   await expect(page.locator(".about-portrait img")).toHaveAttribute(
     "src",
     /about-cutout\.webp/,

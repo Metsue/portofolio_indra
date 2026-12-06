@@ -1,5 +1,6 @@
 import { useContext, type PointerEvent } from "react";
 import { MusicPanel } from "./MusicPanel";
+import { FocusExplorer } from "./FocusExplorer";
 import { CountUp } from "./Interactions";
 import { Link } from "react-router-dom";
 import {
@@ -113,6 +114,7 @@ export function About() {
           </Link>
         </div>
       </Reveal>
+      <FocusExplorer />
       <Reveal className="history-grid">
         {[
           { title: "Education", icon: GraduationCap, items: profile.education },

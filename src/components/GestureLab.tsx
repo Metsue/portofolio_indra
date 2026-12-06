@@ -1,7 +1,27 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { Camera, CameraOff, Hand, MousePointer2 } from "lucide-react";
+import { Camera, CameraOff, Hand, MousePointer2, Sparkles } from "lucide-react";
 import type { HandLandmarker } from "@mediapipe/tasks-vision";
 import { Reveal } from "./Effects";
+const labModes = [
+  {
+    id: "orbit",
+    title: "Orbit",
+    detail: "Partikel mengikuti gerakanmu seperti konstelasi kecil.",
+    symbol: "◎",
+  },
+  {
+    id: "heart",
+    title: "Heart",
+    detail: "Satu gerakan mengubah energi menjadi bentuk yang hangat.",
+    symbol: "♡",
+  },
+  {
+    id: "laser",
+    title: "Laser",
+    detail: "Hubungkan titik-titik cahaya dengan ujung jarimu.",
+    symbol: "✳",
+  },
+];
 export function GestureLab() {
   const canvas = useRef<HTMLCanvasElement>(null),
     video = useRef<HTMLVideoElement>(null),
@@ -49,6 +69,17 @@ export function GestureLab() {
       }
       ctx.clearRect(0, 0, w, h);
       const v = video.current;
+      const videoWidth = v?.videoWidth || 640;
+      const videoHeight = v?.videoHeight || 480;
+      const coverScale = Math.max(w / videoWidth, h / videoHeight);
+      const scaledWidth = videoWidth * coverScale;
+      const scaledHeight = videoHeight * coverScale;
+      const cropX = (scaledWidth - w) / 2;
+      const cropY = (scaledHeight - h) / 2;
+      const mapLandmark = (point: { x: number; y: number }) => ({
+        x: w - (point.x * scaledWidth - cropX),
+        y: point.y * scaledHeight - cropY,
+      });
       if (
         model.current &&
         v &&
@@ -65,9 +96,10 @@ export function GestureLab() {
       }
       if (hands.current[0]) {
         const a = hands.current[0];
+        const index = mapLandmark(a[8]);
         pointer.current = {
-          x: 1 - a[8].x,
-          y: a[8].y,
+          x: Math.max(0, Math.min(1, index.x / w)),
+          y: Math.max(0, Math.min(1, index.y / h)),
           pinch: Math.hypot(a[8].x - a[4].x, a[8].y - a[4].y) < 0.07,
         };
       }
@@ -148,17 +180,16 @@ export function GestureLab() {
         ]) {
           ctx.beginPath();
           chain.forEach((j, k) => {
-            const a = hand[j];
-            k
-              ? ctx.lineTo((1 - a.x) * w, a.y * h)
-              : ctx.moveTo((1 - a.x) * w, a.y * h);
+            const a = mapLandmark(hand[j]);
+            k ? ctx.lineTo(a.x, a.y) : ctx.moveTo(a.x, a.y);
           });
           ctx.strokeStyle = "#a8ffe9aa";
           ctx.stroke();
         }
         for (const a of hand) {
+          const point = mapLandmark(a);
           ctx.beginPath();
-          ctx.arc((1 - a.x) * w, a.y * h, 3, 0, Math.PI * 2);
+          ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
           ctx.fillStyle = "#d3fff4";
           ctx.fill();
         }
@@ -185,7 +216,12 @@ export function GestureLab() {
       if (!navigator.mediaDevices?.getUserMedia)
         throw Error("Kamera membutuhkan HTTPS dan browser yang mendukung.");
       const media = await navigator.mediaDevices.getUserMedia({
-        video: { width: 640, height: 480, facingMode: "user" },
+        video: {
+          width: { ideal: 720 },
+          height: { ideal: 900 },
+          aspectRatio: { ideal: 4 / 5 },
+          facingMode: "user",
+        },
         audio: false,
       });
       if (token !== generation.current) {
@@ -250,63 +286,108 @@ export function GestureLab() {
             <span>
               <i /> INTERACTION LAB
             </span>
-            <div>
-              {[
-                ["orbit", "Orbit"],
-                ["heart", "Heart"],
-                ["laser", "Laser"],
-              ].map(([id, label]) => (
-                <button
-                  key={id}
-                  aria-pressed={mode === id}
-                  onClick={() => {
-                    setMode(id);
-                    variant.current = id;
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <span className="lab-version">LIVE / 01</span>
+            <span className="lab-version">
+              LIVE EXPERIMENT <span>•</span> 01 / 03
+            </span>
           </div>
-          <div
-            className="gesture-stage"
-            onPointerMove={(e) => {
-              if (active) return;
-              const r = e.currentTarget.getBoundingClientRect();
-              pointer.current = {
-                ...pointer.current,
-                x: (e.clientX - r.left) / r.width,
-                y: (e.clientY - r.top) / r.height,
-              };
-            }}
-            onPointerDown={() => {
-              pointer.current.pinch = true;
-            }}
-            onPointerUp={() => {
-              pointer.current.pinch = false;
-            }}
-            onPointerLeave={() => {
-              pointer.current.pinch = false;
-            }}
-          >
-            <video
-              ref={video}
-              className={active ? "lab-camera visible" : "lab-camera"}
-              muted
-              playsInline
-            />
-            <canvas
-              ref={canvas}
-              aria-label="Partikel interaktif mengikuti pointer atau gerakan tangan"
-            />
-            <div className="lab-overlay">
-              <span>
-                <Hand size={15} />{" "}
-                {active ? "HAND TRACKING" : "POINTER EXPERIENCE"}
-              </span>
-              <span>{active ? "21 LANDMARKS / HAND" : "DRAG TO EXPLORE"}</span>
+          <div className="lab-workspace">
+            <div
+              className="gesture-stage"
+              onPointerMove={(e) => {
+                if (active) return;
+                const r = e.currentTarget.getBoundingClientRect();
+                pointer.current = {
+                  ...pointer.current,
+                  x: (e.clientX - r.left) / r.width,
+                  y: (e.clientY - r.top) / r.height,
+                };
+              }}
+              onPointerDown={() => {
+                pointer.current.pinch = true;
+              }}
+              onPointerUp={() => {
+                pointer.current.pinch = false;
+              }}
+              onPointerLeave={() => {
+                pointer.current.pinch = false;
+              }}
+            >
+              <video
+                ref={video}
+                className={active ? "lab-camera visible" : "lab-camera"}
+                muted
+                playsInline
+              />
+              <canvas
+                ref={canvas}
+                aria-label="Partikel interaktif mengikuti pointer atau gerakan tangan"
+              />
+              <div className="lab-frame-corner top-left" aria-hidden="true" />
+              <div className="lab-frame-corner top-right" aria-hidden="true" />
+              <div
+                className="lab-frame-corner bottom-left"
+                aria-hidden="true"
+              />
+              <div
+                className="lab-frame-corner bottom-right"
+                aria-hidden="true"
+              />
+              <div className="lab-screen-top" aria-hidden="true">
+                <span>{active ? "CAMERA ONLINE" : "POINTER MODE"}</span>
+                <span>04 : 05</span>
+              </div>
+              <div className="lab-overlay">
+                <span>
+                  <Hand size={15} />{" "}
+                  {active ? "HAND TRACKING" : "POINTER EXPERIENCE"}
+                </span>
+                <span>{active ? "21 LANDMARKS" : "DRAG TO EXPLORE"}</span>
+              </div>
+            </div>
+            <div className="lab-console">
+              <div className="lab-console-intro">
+                <span className="eyebrow">CONTROL THE EXPERIENCE</span>
+                <h3>
+                  Gerakmu jadi <em>cerita.</em>
+                </h3>
+                <p>
+                  Gerakkan pointer atau aktifkan kamera. Setiap gerak membentuk
+                  respons visual yang berbeda.
+                </p>
+              </div>
+              <div className="lab-mode-list" aria-label="Pilih mode interaksi">
+                {labModes.map((item, index) => (
+                  <button
+                    key={item.id}
+                    className="lab-mode-card"
+                    aria-label={item.title}
+                    aria-pressed={mode === item.id}
+                    onClick={() => {
+                      setMode(item.id);
+                      variant.current = item.id;
+                    }}
+                  >
+                    <span className="lab-mode-number">0{index + 1}</span>
+                    <span className="lab-mode-symbol" aria-hidden="true">
+                      {item.symbol}
+                    </span>
+                    <span className="lab-mode-copy">
+                      <strong>{item.title}</strong>
+                      <small>{item.detail}</small>
+                    </span>
+                    <span className="lab-mode-arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <div className="lab-console-tip">
+                <Sparkles size={16} />
+                <span>
+                  <strong>TRY THIS</strong> Jepit ibu jari dan telunjuk untuk
+                  mengumpulkan energi.
+                </span>
+              </div>
             </div>
           </div>
           <div className="lab-bottom">

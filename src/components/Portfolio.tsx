@@ -33,9 +33,17 @@ export function ProjectCover({ project }: { project: Project }) {
     </div>
   );
 }
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({
+  project,
+  index = 0,
+}: {
+  project: Project;
+  index?: number;
+}) {
   return (
-    <article className="project-card">
+    <article
+      className={`project-card ${index === 0 ? "project-featured" : ""}`}
+    >
       <Link
         to={`/projects/${project.slug}`}
         className="project-cover"
@@ -48,7 +56,12 @@ export function ProjectCard({ project }: { project: Project }) {
         </span>
       </Link>
       <div className="project-body">
-        <span className="eyebrow">{project.category}</span>
+        <div className="project-meta">
+          <span className="eyebrow">{project.category}</span>
+          <span className="project-index">
+            0{index + 1} / 0{projects.length}
+          </span>
+        </div>
         <h3>
           <Link to={`/projects/${project.slug}`}>{project.title}</Link>
         </h3>
@@ -138,8 +151,8 @@ export function Portfolio() {
               </span>
             </div>
             <div className="project-grid">
-              {projects.map((p) => (
-                <ProjectCard key={p.slug} project={p} />
+              {projects.map((p, index) => (
+                <ProjectCard key={p.slug} project={p} index={index} />
               ))}
             </div>
           </>

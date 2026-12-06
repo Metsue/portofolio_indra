@@ -12,3 +12,4 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 );
 
 import "./styles/future.css";
+import "./styles/refinement.css";

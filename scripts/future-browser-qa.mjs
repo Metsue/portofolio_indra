@@ -11,6 +11,19 @@ await p.goto(
 await p.waitForTimeout(2500);
 await expect(p.locator(".hero h1")).toContainText("experiences");
 await p.screenshot({ path: ".qa/future-hero.png" });
+await p.locator(".focus-explorer").scrollIntoViewIfNeeded();
+await expect(p.locator(".focus-story")).toContainText("PyroRescue");
+await p.getByRole("button", { name: /Lingkungan/ }).click();
+await expect(p.locator(".focus-story")).toContainText("SiagaGambut");
+await p.getByRole("button", { name: /Keseharian/ }).click();
+await expect(p.locator(".focus-story")).toContainText("SIPKOS");
+await p
+  .locator(".focus-explorer")
+  .screenshot({ path: ".qa/focus-explorer.png" });
+await p.getByRole("link", { name: /Lihat SIPKOS/ }).click();
+await expect(p.locator(".detail-page h1")).toContainText("SIPKOS");
+await p.goBack();
+await expect(p.locator(".focus-explorer")).toBeVisible();
 await p.locator(".sound-dock").scrollIntoViewIfNeeded();
 await p.waitForTimeout(400);
 expect((await p.locator(".sound-dock").boundingBox()).height).toBeLessThan(260);
@@ -28,11 +41,23 @@ await expect(p.locator(".skill-inspector")).toContainText("Android");
 await p.getByRole("button", { name: "Language", exact: true }).click();
 await expect(p.locator(".skill-tile")).toHaveCount(5);
 await p.getByRole("button", { name: "All", exact: true }).click();
+await p.getByRole("tab", { name: "Projects" }).click();
+await expect(p.locator(".project-card")).toHaveCount(3);
+expect(
+  (await p.locator(".project-featured").boundingBox()).width,
+).toBeGreaterThan(900);
+await p
+  .locator(".project-grid")
+  .screenshot({ path: ".qa/featured-projects.png" });
+await p.getByRole("tab", { name: "Tech Stack" }).click();
 await p
   .locator(".skill-explorer")
   .screenshot({ path: ".qa/future-skills.png" });
 await p.locator("#playground").scrollIntoViewIfNeeded();
 await p.waitForTimeout(400);
+const stage = await p.locator(".gesture-stage").boundingBox();
+expect(stage.width).toBeLessThanOrEqual(400);
+expect(Math.abs(stage.width / stage.height - 4 / 5)).toBeLessThan(0.01);
 await p.getByRole("button", { name: "Heart", exact: true }).click();
 await expect(
   p.getByRole("button", { name: "Heart", exact: true }),
@@ -55,11 +80,15 @@ for (const width of [390, 768, 1440]) {
   ).toBeLessThanOrEqual(width + 1);
 }
 await p.setViewportSize({ width: 390, height: 844 });
+const mobileStage = await p.locator(".gesture-stage").boundingBox();
+expect(Math.abs(mobileStage.width / mobileStage.height - 4 / 5)).toBeLessThan(
+  0.01,
+);
 await p
   .locator("#playground")
   .screenshot({ path: ".qa/future-mobile-lab.png" });
 expect(errors).toEqual([]);
 console.log(
-  "PASS compact music, queue, shuffle/stop, 15 skills, filters, lab effects, permission denial, responsive overflow, no JS errors",
+  "PASS focus stories, featured projects, music, skills, portrait gesture lab, permission denial, responsive overflow, no JS errors",
 );
 await browser.close();

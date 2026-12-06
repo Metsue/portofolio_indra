@@ -111,7 +111,16 @@ export function MusicPanel() {
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
           />
-          <p>Kontrol playback dan volume tersedia di YouTube.</p>
+          <p>
+            Jika video tidak tersedia di pemutar,{" "}
+            <a
+              href={"https://www.youtube.com/watch?v=" + track.id}
+              target="_blank"
+              rel="noreferrer"
+            >
+              buka lagu di YouTube ↗
+            </a>
+          </p>
         </div>
       )}
       {queue && (

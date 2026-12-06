@@ -1,0 +1,653 @@
+/* Portrait interaction studio */
+.sound-video p a {
+  color: #d0adff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gesture-section {
+  max-width: 1080px;
+}
+.lab-heading {
+  margin-bottom: 24px;
+}
+.lab-heading h2 {
+  font-size: clamp(38px, 4.6vw, 58px);
+}
+.gesture-shell {
+  background: linear-gradient(145deg, #100c1b, #0b0913 68%);
+  border-color: #ad8eec4d;
+  box-shadow:
+    0 30px 90px #0a061890,
+    0 0 70px #7b36ce12;
+}
+.lab-toolbar {
+  padding: 16px 25px;
+}
+.lab-version span {
+  color: #b8ffdf;
+  margin-inline: 8px;
+}
+.lab-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  align-items: stretch;
+  justify-content: center;
+  gap: 28px;
+  padding: 27px;
+}
+.gesture-stage {
+  height: auto;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border: 1px solid #b397eb50;
+  border-radius: 16px;
+  box-shadow:
+    0 20px 50px #030208a8,
+    inset 0 0 45px #a077ed19;
+  background: radial-gradient(ellipse at 50% 45%, #281548, #0a0912 75%);
+}
+.gesture-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 42%, #06050e55 100%);
+}
+.lab-camera {
+  object-fit: cover;
+  opacity: 0.76;
+}
+.lab-overlay,
+.lab-screen-top {
+  z-index: 3;
+}
+.lab-screen-top {
+  position: absolute;
+  inset: 17px 18px auto;
+  display: flex;
+  justify-content: space-between;
+  font: 9px monospace;
+  letter-spacing: 0.16em;
+  color: #e4d9f6;
+  pointer-events: none;
+  text-shadow: 0 1px 10px #090614;
+}
+.lab-screen-top span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #95f4d5;
+  box-shadow: 0 0 12px #95f4d5;
+}
+.lab-frame-corner {
+  position: absolute;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  border-color: #c7a5ff;
+  border-style: solid;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.lab-frame-corner.top-left {
+  top: 8px;
+  left: 8px;
+  border-width: 1px 0 0 1px;
+}
+.lab-frame-corner.top-right {
+  top: 8px;
+  right: 8px;
+  border-width: 1px 1px 0 0;
+}
+.lab-frame-corner.bottom-left {
+  bottom: 8px;
+  left: 8px;
+  border-width: 0 0 1px 1px;
+}
+.lab-frame-corner.bottom-right {
+  bottom: 8px;
+  right: 8px;
+  border-width: 0 1px 1px 0;
+}
+.lab-console {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 0 5px;
+}
+.lab-console-intro h3 {
+  margin: 12px 0 9px;
+  max-width: 11ch;
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+.lab-console-intro h3 em {
+  font-style: normal;
+  color: #bb91ff;
+}
+.lab-console-intro p {
+  max-width: 38ch;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #aa9eb8;
+}
+.lab-mode-list {
+  display: grid;
+  gap: 9px;
+  margin-block: 18px;
+}
+.lab-mode-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 27px 38px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 71px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #a887d535;
+  border-radius: 12px;
+  background: #ffffff06;
+  color: #e5def0;
+  text-align: left;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    transform 0.25s;
+}
+.lab-mode-card:hover {
+  transform: translateX(4px);
+  background: #7f4cbe1b;
+}
+.lab-mode-card[aria-pressed="true"] {
+  background: linear-gradient(100deg, #7146ae40, #23192f87);
+  border-color: #b994fd96;
+  box-shadow: inset 3px 0 #b78cf6;
+}
+.lab-mode-number,
+.lab-mode-arrow {
+  font: 10px monospace;
+  color: #aa91c7;
+}
+.lab-mode-symbol {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ae83e940;
+  border-radius: 10px;
+  font-size: 24px;
+  color: #ceb4ff;
+}
+.lab-mode-copy {
+  display: grid;
+  gap: 4px;
+}
+.lab-mode-copy strong {
+  font-size: 13px;
+}
+.lab-mode-copy small {
+  font-size: 10px;
+  line-height: 1.4;
+  color: #ad9ebf;
+}
+.lab-console-tip {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  border-top: 1px solid #b99bd128;
+  padding-top: 15px;
+  color: #aa9cb9;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.lab-console-tip svg {
+  color: #bd94f8;
+  flex-shrink: 0;
+}
+.lab-console-tip strong {
+  color: #e2cbff;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  margin-right: 5px;
+}
+.lab-bottom {
+  padding: 18px 27px;
+}
+.lab-privacy {
+  padding: 0 27px 19px;
+}
+
+/* A more editorial project rhythm */
+.portfolio-caption {
+  align-items: center;
+}
+.project-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.project-card .project-cover {
+  margin: 12px 12px 0;
+  height: 240px;
+}
+.project-card .project-body {
+  flex: 1;
+  padding: 24px 26px 22px;
+}
+.project-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.project-meta .eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: #ba9ee9;
+}
+.project-index {
+  font: 10px monospace;
+  color: #9b89ad;
+  letter-spacing: 0.1em;
+}
+.project-card .project-body > p {
+  max-width: 53ch;
+  min-height: 0;
+}
+.project-card .project-detail-link {
+  margin-top: auto;
+}
+.project-featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  min-height: 370px;
+}
+.project-featured .project-cover {
+  height: auto;
+  min-height: 340px;
+  margin: 12px;
+}
+.project-featured .project-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 35px;
+}
+.project-featured .project-body h3 {
+  font-size: clamp(32px, 3.4vw, 48px);
+  margin-block: 18px;
+}
+.project-featured .project-body > p {
+  font-size: 14px;
+  line-height: 1.75;
+}
+.project-featured .chips {
+  margin-top: 22px;
+}
+.project-featured .project-detail-link {
+  margin-top: 25px;
+}
+
+/* Explore the person through actual projects */
+.focus-explorer {
+  margin: 65px 0 45px;
+}
+.focus-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 35px;
+  margin-bottom: 22px;
+}
+.focus-header h3 {
+  max-width: 15ch;
+  margin-top: 12px;
+  font-size: clamp(28px, 3.5vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+}
+.focus-header h3 em {
+  color: #b792f4;
+  font-style: normal;
+}
+.focus-header p {
+  max-width: 31ch;
+  color: #a99bb9;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.focus-shell {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #af8cdd40;
+  border-radius: 20px;
+  background: linear-gradient(125deg, #171022, #0b0a15 70%);
+  box-shadow: 0 24px 65px #05030d6b;
+}
+.focus-menu {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  padding: 7px;
+}
+.focus-menu button {
+  display: grid;
+  grid-template-columns: 22px 22px 1fr 15px;
+  align-items: center;
+  gap: 10px;
+  min-height: 75px;
+  padding: 13px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #b7a8c6;
+  text-align: left;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    transform 0.25s;
+}
+.focus-menu button:hover {
+  transform: translateX(3px);
+  background: #6b43a522;
+}
+.focus-menu button[aria-pressed="true"] {
+  background: #8454c52e;
+  border-color: #b28beb6c;
+  color: #f3eaff;
+}
+.focus-menu button svg {
+  color: #c09af2;
+}
+.focus-menu button > span:nth-last-child(2) {
+  font-size: 13px;
+  font-weight: 600;
+}
+.focus-menu-number,
+.focus-menu-arrow {
+  font: 10px monospace;
+  color: #927cae;
+}
+.focus-story {
+  display: grid;
+  grid-template-columns: 1fr minmax(230px, 42%);
+  min-height: 295px;
+  overflow: hidden;
+  border: 1px solid #aa83db31;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 55% 10%, #5f328039, transparent 50%), #11101c;
+  animation: focus-enter 0.42s ease both;
+}
+.focus-story-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  padding: 30px;
+}
+.focus-story-copy h4 {
+  margin: 16px 0 12px;
+  max-width: 18ch;
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+}
+.focus-story-copy p {
+  max-width: 43ch;
+  color: #b4a6c3;
+  font-size: 12px;
+  line-height: 1.75;
+}
+.focus-story-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  color: #d3b3ff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.focus-story-link svg {
+  transition: transform 0.2s;
+}
+.focus-story-link:hover svg {
+  transform: translate(3px, -3px);
+}
+.focus-story-media {
+  position: relative;
+  overflow: hidden;
+  margin: 15px 15px 15px 0;
+  border-radius: 10px;
+  background: #171222;
+}
+.focus-story-media::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, #090711d9);
+  pointer-events: none;
+}
+.focus-story-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top;
+  transition: transform 0.7s;
+}
+.focus-story:hover .focus-story-media img {
+  transform: scale(1.05);
+}
+.focus-story-media span {
+  position: absolute;
+  z-index: 1;
+  bottom: 13px;
+  left: 14px;
+  color: #f0e7ff;
+  font: 9px monospace;
+  letter-spacing: 0.1em;
+}
+@keyframes focus-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 850px) {
+  .lab-workspace {
+    grid-template-columns: minmax(0, 400px);
+    justify-content: center;
+    gap: 20px;
+  }
+  .lab-console {
+    gap: 15px;
+  }
+  .lab-console-intro h3 {
+    max-width: none;
+  }
+  .lab-mode-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lab-mode-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 6px;
+    min-height: 115px;
+  }
+  .lab-mode-number {
+    width: 100%;
+  }
+  .lab-mode-arrow {
+    display: none;
+  }
+  .lab-mode-copy small {
+    display: none;
+  }
+  .focus-shell {
+    grid-template-columns: 1fr;
+  }
+  .focus-menu {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .focus-menu button {
+    min-height: 60px;
+    padding: 10px;
+  }
+  .focus-menu-number,
+  .focus-menu-arrow {
+    display: none;
+  }
+  .focus-menu button {
+    grid-template-columns: 20px 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .focus-header {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .focus-story {
+    grid-template-columns: 1fr;
+  }
+  .focus-story-copy {
+    padding: 24px;
+  }
+  .focus-story-media {
+    margin: 0 12px 12px;
+    height: 180px;
+  }
+  .focus-menu button > span:nth-last-child(2) {
+    font-size: 11px;
+  }
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+  .project-featured {
+    grid-column: auto;
+    display: flex;
+    min-height: 0;
+  }
+  .project-featured .project-cover {
+    height: 240px;
+    min-height: 0;
+    margin: 12px 12px 0;
+  }
+  .project-featured .project-body {
+    padding: 24px 26px 22px;
+  }
+  .project-featured .project-body h3 {
+    font-size: 28px;
+    margin: 10px 0 12px;
+  }
+  .project-featured .project-body > p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 500px) {
+  .gesture-section {
+    width: calc(100% - 32px);
+  }
+  .lab-heading h2 {
+    font-size: 40px;
+  }
+  .lab-toolbar {
+    padding: 14px 17px;
+  }
+  .lab-workspace {
+    padding: 12px;
+    gap: 20px;
+  }
+  .gesture-stage {
+    height: auto;
+  }
+  .lab-mode-list {
+    gap: 6px;
+    margin: 0;
+  }
+  .lab-mode-card {
+    min-height: 95px;
+    padding: 9px;
+  }
+  .lab-mode-symbol {
+    width: 27px;
+    height: 27px;
+    font-size: 19px;
+  }
+  .lab-console-intro h3 {
+    font-size: 30px;
+  }
+  .lab-console-tip {
+    font-size: 10px;
+  }
+  .lab-bottom {
+    padding: 17px;
+  }
+  .lab-privacy {
+    padding: 0 17px 18px;
+  }
+  .lab-overlay {
+    font-size: 7px;
+    inset: auto 13px 14px;
+  }
+  .focus-explorer {
+    margin-top: 48px;
+  }
+  .focus-header h3 {
+    font-size: 32px;
+  }
+  .focus-menu {
+    gap: 4px;
+    padding: 0;
+  }
+  .focus-menu button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-align: center;
+    padding: 8px 4px;
+  }
+  .focus-menu button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .focus-story-copy h4 {
+    font-size: 25px;
+  }
+}
+html[data-motion="false"] .focus-story,
+html[data-motion="false"] .focus-story-media img {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-story {
+    animation: none;
+  }
+  .focus-story-media img,
+  .focus-menu button,
+  .lab-mode-card {
+    transition: none;
+  }
+}

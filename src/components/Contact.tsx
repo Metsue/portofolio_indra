@@ -85,13 +85,12 @@ export function Contact() {
       data = new FormData(form);
     setBusy(true);
     try {
-      await api("guestbook", "POST", {
+      const created = await api<Comment>("guestbook", "POST", {
         name: String(data.get("guestName")).trim(),
         text: String(data.get("comment")).trim(),
         website: "",
       });
-      const result = await api<Comment[]>("guestbook");
-      setComments(result);
+      setComments((items) => [created, ...items].slice(0, 100));
       form.reset();
       setGuestStatus("Terima kasih! Catatan Anda tersimpan.");
     } catch (e) {

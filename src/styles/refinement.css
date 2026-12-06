@@ -35,6 +35,9 @@
   gap: 28px;
   padding: 27px;
 }
+.lab-workspace.camera-layout {
+  grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+}
 .gesture-stage {
   height: auto;
   width: 100%;
@@ -46,6 +49,9 @@
     0 20px 50px #030208a8,
     inset 0 0 45px #a077ed19;
   background: radial-gradient(ellipse at 50% 45%, #281548, #0a0912 75%);
+}
+.gesture-stage.camera-active {
+  aspect-ratio: 4 / 3;
 }
 .gesture-stage::after {
   content: "";
@@ -569,6 +575,9 @@
     grid-template-columns: minmax(0, 400px);
     justify-content: center;
     gap: 20px;
+  }
+  .lab-workspace.camera-layout {
+    grid-template-columns: minmax(0, 500px);
   }
   .lab-console {
     gap: 15px;

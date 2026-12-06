@@ -42,6 +42,7 @@ export function GestureLab() {
     video = useRef<HTMLVideoElement>(null),
     stream = useRef<MediaStream | null>(null),
     model = useRef<HandLandmarker | null>(null),
+    cameraFrame = useRef<HTMLCanvasElement | null>(null),
     frame = useRef(0),
     generation = useRef(0),
     energyFill = useRef<HTMLSpanElement>(null),
@@ -61,7 +62,8 @@ export function GestureLab() {
     [burstCount, setBurstCount] = useState(0),
     [gestureStatus, setGestureStatus] = useState(
       "Jepit dan lepas untuk melepas energi.",
-    );
+    ),
+    [cameraRatio, setCameraRatio] = useState(4 / 3);
   function emitBurst(x: number, y: number, intensity = 1) {
     for (let i = 0; i < 38; i++) {
       const angle = (i / 38) * Math.PI * 2 + Math.random() * 0.18;
@@ -85,6 +87,7 @@ export function GestureLab() {
     stream.current = null;
     model.current?.close();
     model.current = null;
+    cameraFrame.current = null;
     hands.current = [];
     pointer.current.pinch = false;
     pinchHeld.current = false;
@@ -120,26 +123,7 @@ export function GestureLab() {
       }
       ctx.clearRect(0, 0, w, h);
       const v = video.current;
-      const videoWidth = v?.videoWidth || 640;
-      const videoHeight = v?.videoHeight || 480;
-      const coverScale = Math.max(w / videoWidth, h / videoHeight);
-      const scaledWidth = videoWidth * coverScale;
-      const scaledHeight = videoHeight * coverScale;
-      const cropX = (scaledWidth - w) / 2;
-      const cropY = (scaledHeight - h) / 2;
-      const mapLandmark = (point: { x: number; y: number }) => ({
-        x: w - (point.x * scaledWidth - cropX),
-        y: point.y * scaledHeight - cropY,
-      });
-      // The camera and landmarks share this exact cover crop and mirror transform.
-      if (v && v.readyState >= 2 && v.videoWidth && stream.current) {
-        ctx.save();
-        ctx.globalAlpha = 0.76;
-        ctx.translate(w, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(v, -cropX, -cropY, scaledWidth, scaledHeight);
-        ctx.restore();
-      }
+      // Detect and display the same captured frame, without cropping either one.
       if (
         model.current &&
         v &&
@@ -148,11 +132,39 @@ export function GestureLab() {
       ) {
         lastVideo = v.currentTime;
         try {
-          hands.current = model.current.detectForVideo(v, now).landmarks;
+          let input = cameraFrame.current;
+          if (!input)
+            input = cameraFrame.current = document.createElement("canvas");
+          if (input.width !== v.videoWidth) input.width = v.videoWidth;
+          if (input.height !== v.videoHeight) input.height = v.videoHeight;
+          input
+            .getContext("2d", { willReadFrequently: true })!
+            .drawImage(v, 0, 0);
+          hands.current = model.current.detectForVideo(input, now).landmarks;
         } catch {
           stop();
           setStatus("Pelacakan terhenti. Coba aktifkan kamera lagi.");
         }
+      }
+      const source = cameraFrame.current;
+      const videoWidth = source?.width || v?.videoWidth || 640;
+      const videoHeight = source?.height || v?.videoHeight || 480;
+      const fitScale = Math.min(w / videoWidth, h / videoHeight);
+      const scaledWidth = videoWidth * fitScale;
+      const scaledHeight = videoHeight * fitScale;
+      const offsetX = (w - scaledWidth) / 2;
+      const offsetY = (h - scaledHeight) / 2;
+      const mapLandmark = (point: { x: number; y: number }) => ({
+        x: w - (point.x * scaledWidth + offsetX),
+        y: point.y * scaledHeight + offsetY,
+      });
+      if (source && source.width && stream.current) {
+        ctx.save();
+        ctx.globalAlpha = 0.76;
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(source, offsetX, offsetY, scaledWidth, scaledHeight);
+        ctx.restore();
       }
       if (hands.current[0]) {
         const a = hands.current[0];
@@ -335,9 +347,9 @@ export function GestureLab() {
         throw Error("Kamera membutuhkan HTTPS dan browser yang mendukung.");
       const media = await navigator.mediaDevices.getUserMedia({
         video: {
-          width: { ideal: 720 },
-          height: { ideal: 900 },
-          aspectRatio: { ideal: 4 / 5 },
+          width: { ideal: 960 },
+          height: { ideal: 720 },
+          aspectRatio: { ideal: 4 / 3 },
           facingMode: "user",
         },
         audio: false,
@@ -349,6 +361,15 @@ export function GestureLab() {
       stream.current = media;
       video.current!.srcObject = media;
       await video.current!.play();
+      setCameraRatio(
+        Math.min(
+          4 / 3,
+          Math.max(
+            4 / 5,
+            video.current!.videoWidth / video.current!.videoHeight,
+          ),
+        ),
+      );
       const { FilesetResolver, HandLandmarker } =
         await import("@mediapipe/tasks-vision");
       const vision = await FilesetResolver.forVisionTasks(
@@ -413,9 +434,14 @@ export function GestureLab() {
               LIVE EXPERIMENT <span>•</span> 01 / 03
             </span>
           </div>
-          <div className="lab-workspace">
+          <div
+            className={active ? "lab-workspace camera-layout" : "lab-workspace"}
+          >
             <div
-              className="gesture-stage"
+              className={
+                active ? "gesture-stage camera-active" : "gesture-stage"
+              }
+              style={active ? { aspectRatio: cameraRatio } : undefined}
               onPointerMove={(e) => {
                 if (active) return;
                 const r = e.currentTarget.getBoundingClientRect();

@@ -62,6 +62,14 @@ await p.getByRole("button", { name: "Heart", exact: true }).click();
 await expect(
   p.getByRole("button", { name: "Heart", exact: true }),
 ).toHaveAttribute("aria-pressed", "true");
+await p.locator(".gesture-stage").click({ position: { x: 120, y: 160 } });
+await p.getByRole("button", { name: /Lepaskan pulse/ }).click();
+await expect(p.locator(".lab-burst-count")).toContainText("01 PULSES");
+await p.locator(".gesture-stage").hover({ position: { x: 170, y: 180 } });
+await p.mouse.down();
+await p.waitForTimeout(330);
+await p.mouse.up();
+await expect(p.locator(".lab-burst-count")).toContainText("02 PULSES");
 await p.locator("#playground").screenshot({ path: ".qa/future-lab.png" });
 await p.evaluate(() =>
   Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
@@ -89,6 +97,6 @@ await p
   .screenshot({ path: ".qa/future-mobile-lab.png" });
 expect(errors).toEqual([]);
 console.log(
-  "PASS focus stories, featured projects, music, skills, portrait gesture lab, permission denial, responsive overflow, no JS errors",
+  "PASS focus stories, featured projects, music, skills, portrait gesture lab, pulse and drag actions, permission denial, responsive overflow, no JS errors",
 );
 await browser.close();

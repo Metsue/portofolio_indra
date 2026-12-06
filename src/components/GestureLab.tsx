@@ -22,20 +22,63 @@ const labModes = [
     symbol: "✳",
   },
 ];
+type Point = { x: number; y: number };
+type Burst = Point & { vx: number; vy: number; life: number; radius: number };
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const openPalm = (hand: Point[]) =>
+  (
+    [
+      [8, 6],
+      [12, 10],
+      [16, 14],
+      [20, 18],
+    ] as const
+  ).every(
+    ([tip, joint]) =>
+      distance(hand[tip], hand[0]) > distance(hand[joint], hand[0]) * 1.12,
+  );
 export function GestureLab() {
   const canvas = useRef<HTMLCanvasElement>(null),
     video = useRef<HTMLVideoElement>(null),
     stream = useRef<MediaStream | null>(null),
     model = useRef<HandLandmarker | null>(null),
     frame = useRef(0),
-    generation = useRef(0);
+    generation = useRef(0),
+    energyFill = useRef<HTMLSpanElement>(null),
+    bursts = useRef<Burst[]>([]),
+    charge = useRef(0),
+    charging = useRef(false),
+    pinchHeld = useRef(false),
+    openSince = useRef<number | null>(null),
+    openTriggered = useRef(false);
   const pointer = useRef({ x: 0.5, y: 0.5, pinch: false }),
     hands = useRef<{ x: number; y: number }[][]>([]),
     variant = useRef("orbit");
   const [mode, setMode] = useState("orbit"),
     [status, setStatus] = useState("Mode pointer siap"),
     [active, setActive] = useState(false),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [burstCount, setBurstCount] = useState(0),
+    [gestureStatus, setGestureStatus] = useState(
+      "Jepit dan lepas untuk melepas energi.",
+    );
+  function emitBurst(x: number, y: number, intensity = 1) {
+    for (let i = 0; i < 38; i++) {
+      const angle = (i / 38) * Math.PI * 2 + Math.random() * 0.18;
+      const speed = (2 + Math.random() * 3) * intensity;
+      bursts.current.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        radius: 1.5 + Math.random() * 2.5,
+      });
+    }
+    bursts.current.splice(0, Math.max(0, bursts.current.length - 180));
+    setBurstCount((count) => count + 1);
+    setGestureStatus("Energi dilepas! Coba bentuk visual lainnya.");
+  }
   function stop() {
     generation.current++;
     stream.current?.getTracks().forEach((t) => t.stop());
@@ -43,6 +86,13 @@ export function GestureLab() {
     model.current?.close();
     model.current = null;
     hands.current = [];
+    pointer.current.pinch = false;
+    pinchHeld.current = false;
+    openSince.current = null;
+    openTriggered.current = false;
+    charging.current = false;
+    charge.current = 0;
+    if (energyFill.current) energyFill.current.style.transform = "scaleX(0)";
     if (video.current) video.current.srcObject = null;
     setActive(false);
     setBusy(false);
@@ -58,6 +108,7 @@ export function GestureLab() {
       frame.current = requestAnimationFrame(draw);
       if (document.hidden || now - previous < (reduced.matches ? 90 : 33))
         return;
+      const elapsed = Math.min(90, now - previous);
       previous = now;
       const rect = c.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > innerHeight) return;
@@ -80,6 +131,15 @@ export function GestureLab() {
         x: w - (point.x * scaledWidth - cropX),
         y: point.y * scaledHeight - cropY,
       });
+      // The camera and landmarks share this exact cover crop and mirror transform.
+      if (v && v.readyState >= 2 && v.videoWidth && stream.current) {
+        ctx.save();
+        ctx.globalAlpha = 0.76;
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(v, -cropX, -cropY, scaledWidth, scaledHeight);
+        ctx.restore();
+      }
       if (
         model.current &&
         v &&
@@ -97,16 +157,59 @@ export function GestureLab() {
       if (hands.current[0]) {
         const a = hands.current[0];
         const index = mapLandmark(a[8]);
+        const palmWidth = Math.max(0.01, distance(a[5], a[17]));
+        const pinchRatio = distance(a[8], a[4]) / palmWidth;
+        pinchHeld.current = pinchHeld.current
+          ? pinchRatio < 0.55
+          : pinchRatio < 0.38;
         pointer.current = {
           x: Math.max(0, Math.min(1, index.x / w)),
           y: Math.max(0, Math.min(1, index.y / h)),
-          pinch: Math.hypot(a[8].x - a[4].x, a[8].y - a[4].y) < 0.07,
+          pinch: pinchHeld.current,
         };
+        if (!pinchHeld.current && openPalm(a)) {
+          if (openSince.current === null) openSince.current = now;
+          if (!openTriggered.current && now - openSince.current > 900) {
+            const next =
+              labModes[
+                (labModes.findIndex((item) => item.id === variant.current) +
+                  1) %
+                  labModes.length
+              ];
+            variant.current = next.id;
+            setMode(next.id);
+            setGestureStatus(`Telapak terbuka · mode ${next.title} aktif.`);
+            openTriggered.current = true;
+          }
+        } else {
+          openSince.current = null;
+          openTriggered.current = false;
+        }
+      } else if (stream.current) {
+        pointer.current.pinch = false;
+        pinchHeld.current = false;
+        openSince.current = null;
+        openTriggered.current = false;
       }
       const p = pointer.current,
         x = p.x * w,
         y = p.y * h,
         t = now * 0.0004;
+      if (p.pinch) {
+        charge.current = Math.min(1, charge.current + elapsed / 950);
+        if (!charging.current) {
+          charging.current = true;
+          setGestureStatus(
+            "Energi terkumpul · lepas jepitan untuk meledakkan.",
+          );
+        }
+      } else if (charging.current) {
+        charging.current = false;
+        if (charge.current > 0.08) emitBurst(x, y, 0.65 + charge.current);
+        charge.current = 0;
+      }
+      if (energyFill.current)
+        energyFill.current.style.transform = `scaleX(${charge.current})`;
       ctx.strokeStyle = "#b28bff22";
       ctx.lineWidth = 1;
       for (let i = 0; i < w; i += 40) {
@@ -158,6 +261,21 @@ export function GestureLab() {
         ctx.arc(px, py, p.pinch ? 2.8 : 1.5, 0, Math.PI * 2);
         ctx.fill();
       }
+      bursts.current = bursts.current.filter((spark) => spark.life > 0);
+      for (const spark of bursts.current) {
+        spark.x += (spark.vx * elapsed) / 33;
+        spark.y += (spark.vy * elapsed) / 33;
+        spark.vx *= 0.985;
+        spark.vy *= 0.985;
+        spark.life -= elapsed / 850;
+        if (spark.life <= 0) continue;
+        ctx.beginPath();
+        ctx.arc(spark.x, spark.y, spark.radius * spark.life, 0, Math.PI * 2);
+        ctx.fillStyle = spark.life > 0.45 ? "#c0fff2" : "#d3a4ff";
+        ctx.globalAlpha = Math.max(0, spark.life);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
       ctx.strokeStyle = "#c5a7ff";
       ctx.beginPath();
       ctx.arc(x, y, p.pinch ? 12 : 22, 0, Math.PI * 2);
@@ -166,7 +284,7 @@ export function GestureLab() {
       ctx.font = "10px monospace";
       ctx.fillText(
         p.pinch ? "ENERGY / PINCH" : "MOVE / EXPLORE",
-        x + 30,
+        x > w - 135 ? x - 130 : x + 30,
         y + 4,
       );
       for (const hand of hands.current) {
@@ -242,7 +360,10 @@ export function GestureLab() {
             "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
         },
         runningMode: "VIDEO",
-        numHands: 2,
+        numHands: 1,
+        minHandDetectionConfidence: 0.65,
+        minHandPresenceConfidence: 0.6,
+        minTrackingConfidence: 0.6,
       });
       if (token !== generation.current) {
         detector.close();
@@ -250,7 +371,9 @@ export function GestureLab() {
       }
       model.current = detector;
       setActive(true);
-      setStatus("Kamera aktif · arahkan telunjuk, jepit untuk energi");
+      setStatus(
+        "Kamera aktif · jepit lalu lepas; tahan telapak terbuka untuk ganti mode",
+      );
     } catch (e) {
       if (token !== generation.current) return;
       stop();
@@ -302,13 +425,21 @@ export function GestureLab() {
                   y: (e.clientY - r.top) / r.height,
                 };
               }}
-              onPointerDown={() => {
+              onPointerDown={(e) => {
+                if (active) return;
+                const r = e.currentTarget.getBoundingClientRect();
+                pointer.current.x = (e.clientX - r.left) / r.width;
+                pointer.current.y = (e.clientY - r.top) / r.height;
                 pointer.current.pinch = true;
+                e.currentTarget.setPointerCapture(e.pointerId);
               }}
               onPointerUp={() => {
                 pointer.current.pinch = false;
               }}
               onPointerLeave={() => {
+                if (!active) pointer.current.pinch = false;
+              }}
+              onPointerCancel={() => {
                 pointer.current.pinch = false;
               }}
             >
@@ -381,12 +512,44 @@ export function GestureLab() {
                   </button>
                 ))}
               </div>
-              <div className="lab-console-tip">
-                <Sparkles size={16} />
-                <span>
-                  <strong>TRY THIS</strong> Jepit ibu jari dan telunjuk untuk
-                  mengumpulkan energi.
-                </span>
+              <div className="lab-gesture-actions">
+                <div className="lab-energy-label">
+                  <span>ENERGY CORE</span>
+                  <strong className="lab-burst-count">
+                    {String(burstCount).padStart(2, "0")} PULSES
+                  </strong>
+                </div>
+                <div
+                  className="lab-energy-track"
+                  aria-label="Energi yang terkumpul"
+                >
+                  <span ref={energyFill} />
+                </div>
+                <p className="lab-gesture-status" role="status">
+                  <Sparkles size={14} />
+                  {gestureStatus}
+                </p>
+                <div className="lab-gesture-guide">
+                  <span>
+                    <b>01</b> Jepit → lepas: ledakan
+                  </span>
+                  <span>
+                    <b>02</b> Telapak terbuka 1 detik: ganti mode
+                  </span>
+                </div>
+                <button
+                  className="lab-pulse-button"
+                  onClick={() => {
+                    const r = canvas.current?.getBoundingClientRect();
+                    if (r)
+                      emitBurst(
+                        pointer.current.x * r.width,
+                        pointer.current.y * r.height,
+                      );
+                  }}
+                >
+                  Lepaskan pulse <span aria-hidden="true">↗</span>
+                </button>
               </div>
             </div>
           </div>

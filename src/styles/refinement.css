@@ -38,6 +38,7 @@
 .gesture-stage {
   height: auto;
   width: 100%;
+  align-self: start;
   aspect-ratio: 4 / 5;
   border: 1px solid #b397eb50;
   border-radius: 16px;
@@ -54,8 +55,18 @@
   background: linear-gradient(transparent 42%, #06050e55 100%);
 }
 .lab-camera {
-  object-fit: cover;
-  opacity: 0.76;
+  /* Playback stays live for MediaPipe; canvas paints the same mirrored crop. */
+  display: block;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.lab-camera.visible {
+  display: block;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 .lab-overlay,
 .lab-screen-top {
@@ -215,6 +226,88 @@
   font-size: 9px;
   letter-spacing: 0.1em;
   margin-right: 5px;
+}
+.lab-gesture-actions {
+  border-top: 1px solid #b99bd128;
+  padding-top: 15px;
+}
+.lab-energy-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #bca7d7;
+  font: 9px monospace;
+  letter-spacing: 0.12em;
+}
+.lab-energy-label strong {
+  color: #c8fbe8;
+  font-weight: 500;
+}
+.lab-energy-track {
+  height: 5px;
+  margin-top: 9px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #9f7ad529;
+}
+.lab-energy-track span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #9a6bfd, #b8fff2);
+  box-shadow: 0 0 14px #a890ff;
+}
+.lab-gesture-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  margin: 9px 0;
+  color: #e4d7f9;
+  font-size: 11px;
+}
+.lab-gesture-status svg {
+  color: #c69aff;
+  flex: none;
+}
+.lab-gesture-guide {
+  display: grid;
+  gap: 5px;
+  color: #a99bb9;
+  font-size: 10px;
+}
+.lab-gesture-guide b {
+  margin-right: 7px;
+  color: #b9ffec;
+  font: 9px monospace;
+}
+.lab-pulse-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 11px;
+  padding: 9px 12px;
+  border: 1px solid #b18be264;
+  border-radius: 8px;
+  background: #a071eb18;
+  color: #eee2ff;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.lab-pulse-button:hover {
+  background: #a071eb38;
+  transform: translateY(-2px);
+}
+.lab-pulse-button:focus-visible {
+  outline: 2px solid #c8a4ff;
+  outline-offset: 2px;
 }
 .lab-bottom {
   padding: 18px 27px;
